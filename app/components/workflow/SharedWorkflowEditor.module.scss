@@ -1,0 +1,474 @@
+/*
+ * SharedWorkflowEditor.module.scss — page chrome for the INTERACTIVE shared
+ * workflow page (/workflow/:id).
+ *
+ * The NODE CARDS + WIRES + CANVAS SURFACE intentionally reuse the EDITOR's
+ * classes from ../workbench/Workbench.module.scss (imported as `workbench`)
+ * so the share page renders the REAL automation with pixel-identical cards.
+ * This module only styles the share-page-specific chrome: the floating
+ * toolbar (name + Run + Reset layout), the run log panel, the hint bar and
+ * the page shell.
+ */
+
+.Page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0a0a0a;
+  color: #fafafa;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+/* ── Floating toolbar (top centre) ─────────────────────────────────────── */
+
+.Toolbar {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 12px;
+  background: rgba(23, 23, 23, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  max-width: calc(100vw - 32px);
+}
+
+.ToolbarName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #e5e5e5;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding-right: 6px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ToolbarNameIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(var(--scheme-accent-rgb), 0.18);
+  color: rgb(var(--scheme-accent-rgb));
+  flex-shrink: 0;
+}
+
+.ToolbarNameText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.MessageInput {
+  width: 180px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fafafa;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 120ms ease, background 120ms ease;
+
+  &::placeholder {
+    color: #737373;
+  }
+
+  &:focus {
+    border-color: rgba(var(--scheme-accent-rgb), 0.7);
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.RunButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgb(var(--scheme-accent-rgb));
+  color: rgb(var(--scheme-accent-foreground-rgb));
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    filter 120ms ease,
+    transform 120ms ease,
+    opacity 120ms ease;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+.RunSpinner {
+  display: inline-flex;
+  animation: SharedRunSpin 0.9s linear infinite;
+}
+
+@keyframes SharedRunSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ResetButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d4d4d4;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #fafafa;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* ── Hint bar (bottom centre) ──────────────────────────────────────────── */
+
+.Hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(23, 23, 23, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  color: #a3a3a3;
+  font-size: 12px;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.HintItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.HintIcon {
+  color: rgb(var(--scheme-accent-rgb));
+  display: inline-flex;
+}
+
+/* ── Run log panel (bottom right — keeps clear of the zoom pill) ────────── */
+
+.RunLog {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 25;
+  width: 380px;
+  max-width: calc(100vw - 200px);
+  border-radius: 12px;
+  background: rgba(23, 23, 23, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.RunLogHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.RunLogTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e5e5e5;
+  flex: 1;
+  min-width: 0;
+}
+
+.RunLogStatusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--scheme-accent-rgb));
+  flex-shrink: 0;
+
+  &[data-state='running'] {
+    animation: SharedLogPulse 1s ease-in-out infinite;
+  }
+
+  &[data-state='done'] {
+    background: #22c55e;
+  }
+
+  &[data-state='error'] {
+    background: #ef4444;
+  }
+}
+
+@keyframes SharedLogPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
+}
+
+.RunLogChevron {
+  display: inline-flex;
+  color: #a3a3a3;
+  transition: transform 150ms ease;
+}
+
+.RunLog[data-collapsed='true'] .RunLogChevron {
+  transform: rotate(-90deg);
+}
+
+.RunLogBody {
+  max-height: 264px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 6px 8px 10px;
+
+  /* Custom scrollbar — same language as the app's panels. */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+}
+
+.RunStep {
+  display: flex;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  animation: SharedStepIn 180ms ease both;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+@keyframes SharedStepIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.RunStepIndex {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #d4d4d4;
+  background: rgba(255, 255, 255, 0.07);
+  margin-top: 1px;
+}
+
+.RunStepContent {
+  min-width: 0;
+}
+
+.RunStepTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fafafa;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.RunStepDesc {
+  font-size: 11.5px;
+  color: #a3a3a3;
+  line-height: 1.45;
+  margin-top: 2px;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.RunLogSummary {
+  padding: 8px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 11.5px;
+  color: #a3a3a3;
+}
+
+.RunLogSummaryAccent {
+  color: #fafafa;
+  font-weight: 600;
+}
+
+/* ── Not-found card ─────────────────────────────────────────────────────── */
+
+.NotFound {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+
+.NotFoundIcon {
+  font-size: 34px;
+  color: #525252;
+}
+
+.NotFoundTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #e5e5e5;
+  margin: 0;
+}
+
+.NotFoundText {
+  font-size: 13px;
+  color: #a3a3a3;
+  max-width: 380px;
+  margin: 0;
+}
+
+/* ── Small screens ──────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .Toolbar {
+    gap: 7px;
+    padding: 7px 8px 7px 10px;
+  }
+
+  .ToolbarNameText {
+    max-width: 110px;
+  }
+
+  .MessageInput {
+    width: 110px;
+  }
+
+  .ResetButton {
+    padding: 7px 9px;
+
+    .ResetButtonLabel {
+      display: none;
+    }
+  }
+
+  .Hint {
+    display: none;
+  }
+
+  /* Above the zoom pill (which stays bottom-left on small screens too). */
+  .RunLog {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: none;
+    bottom: 160px;
+  }
+}
+
+.ResetButtonLabel {
+  display: inline;
+}
+
+/* ── Connection drop-target highlight ──────────────────────────────────────
+ * Applied to the node card the pointer is currently hovering over during a
+ * connection drag (the same moment the editor's agent-glow CSS fires). Uses
+ * an outline so it never fights the card's own box-shadow. */
+
+.DropTarget {
+  outline: 2px solid rgba(var(--scheme-accent-rgb), 0.95);
+  outline-offset: 3px;
+}

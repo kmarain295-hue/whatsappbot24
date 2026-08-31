@@ -1,0 +1,104 @@
+.BaseChat {
+  &[data-chat-visible='false'] {
+    --workbench-inner-width: 100%;
+    --workbench-left: 0;
+
+    .Chat {
+      --at-apply: bolt-ease-cubic-bezier;
+      transition-property: transform, opacity;
+      transition-duration: 0.3s;
+      will-change: transform, opacity;
+      transform: translateX(-50%);
+      opacity: 0;
+    }
+  }
+}
+
+.Chat {
+  opacity: 1;
+}
+
+/*
+ * ── CANVAS-OPEN CHAT SCROLL LOCK ──────────────────────────────────────────
+ * When the workbench canvas is open the chat column shows exactly ONE
+ * scrollbar: the messages-only scroller (the StickToBottom content wrapper).
+ * The whole-area scrollbar (the .modern-scrollbar overflow:auto that used to
+ * live on the StickToBottom root) is removed by swapping in this class:
+ *
+ *   .ChatOnlyMessagesScroll — on the StickToBottom root. overflow:hidden so
+ *     the root itself can never scroll (no second scrollbar, even when the
+ *     ChatBox textarea grows to its max height). Its first child — the
+ *     library's 'w-full h-auto' messages scroller — gets the same thin
+ *     modern-scrollbar styling, kept a light gap away from the canvas edge
+ *     by the root's symmetric px-2/sm:px-3 padding (which also keeps the
+ *     text bar horizontally centred between the two equal side gaps).
+ *
+ *   .ChatFixedBar — on the prompt (text bar) container. flex-shrink:0 + a
+ *     hard height cap so the text bar is FIXED: always fully visible, pinned
+ *     at the bottom of the chat area (sticky bottom-2), while the messages
+ *     scroller above absorbs all the vertical shrinking.
+ */
+.ChatOnlyMessagesScroll {
+  overflow: hidden;
+
+  > div:first-child {
+    overflow-y: auto;
+    min-height: 0;
+
+    &::-webkit-scrollbar {
+      width: 2px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: var(--modern-scrollbar-thumb-background);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+      transition: background-color 0.2s ease-in-out;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: var(--modern-scrollbar-thumb-backgroundHover);
+    }
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--modern-scrollbar-thumb-backgroundHover) transparent;
+  }
+}
+
+.ChatFixedBar {
+  flex-shrink: 0;
+  max-height: 100%;
+}
+
+.PromptEffectContainer {
+  --prompt-container-offset: 50px;
+  --prompt-line-stroke-width: 1px;
+  position: absolute;
+  pointer-events: none;
+  inset: calc(var(--prompt-container-offset) / -2);
+  width: calc(100% + var(--prompt-container-offset));
+  height: calc(100% + var(--prompt-container-offset));
+}
+
+.PromptEffectLine {
+  width: calc(100% - var(--prompt-container-offset) + var(--prompt-line-stroke-width));
+  height: calc(100% - var(--prompt-container-offset) + var(--prompt-line-stroke-width));
+  x: calc(var(--prompt-container-offset) / 2 - var(--prompt-line-stroke-width) / 2);
+  y: calc(var(--prompt-container-offset) / 2 - var(--prompt-line-stroke-width) / 2);
+  rx: calc(8px - var(--prompt-line-stroke-width));
+  fill: transparent;
+  stroke-width: var(--prompt-line-stroke-width);
+  stroke: url(#line-gradient);
+  stroke-dasharray: 35px 65px;
+  stroke-dashoffset: 10;
+}
+
+.PromptShine {
+  fill: url(#shine-gradient);
+  mix-blend-mode: overlay;
+}

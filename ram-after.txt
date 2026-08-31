@@ -1,0 +1,33 @@
+=== RAM SNAPSHOT: after @ 2026-08-25 12:46:40 ===
+Dev-server main PID: 15838
+
+--- Process tree (main + children) ---
+PID      RSS_KB     CMD
+15838    679668     node --expose-gc --gc-interval=100000 ./node_modules/@remix-run/dev/dist/cli.js 
+15850    30796      /home/z/my-project/node_modules/vite/node_modules/esbuild/node_modules/@esbuild/
+15874    51004      /home/z/my-project/node_modules/@cloudflare/workerd-linux-64/bin/workerd serve -
+15882    47568      /home/z/my-project/node_modules/@cloudflare/workerd-linux-64/bin/workerd serve -
+15899    22940      /home/z/my-project/node_modules/sass-embedded-linux-x64/dart-sass/src/dart /home
+
+TOTAL_TREE_KB=831976
+TOTAL_TREE_MB=812 MB
+MAIN_RSS_MB=663 MB
+
+--- Orphaned webapp helper processes (not children of 15838) ---
+15838 681252 (ppid=1)
+15850 30796 (ppid=15838)
+15874 51004 (ppid=15838)
+15882 47568 (ppid=15838)
+15899 22940 (ppid=15838)
+
+--- System memory ---
+               total        used        free      shared  buff/cache   available
+Mem:            4041        2301         573           0        1410        1740
+Swap:              0           0           0
+
+--- Node/V8 flags of main process ---
+NODE_OPTIONS=--max-old-space-size=640 --max-semi-space-size=16
+NODE_NO_WARNINGS=1
+UV_THREADPOOL_SIZE=8
+--expose-gc
+--gc-interval=100000

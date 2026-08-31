@@ -1,0 +1,9 @@
+{
+  "name": "composio-mock",
+  "version": "1.0.0",
+  "description": "Local mock of the Composio platform API (v3.1) + GitHub REST proxy for E2E testing the Export-to-GitHub-via-Composio flow.",
+  "scripts": {
+    "dev": "bun --hot index.ts",
+    "start": "bun index.ts"
+  }
+}
